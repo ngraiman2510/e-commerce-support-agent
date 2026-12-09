@@ -4,7 +4,7 @@
 
 [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Demos](#try-a-demo-flow) · [Architecture](#how-it-works) · [API](#api-reference) · [Run checks](#run-checks) · [Troubleshooting](#troubleshooting)
 
-![The ModelBay storefront sends chat requests to a Manager agent, which can answer directly or route work to the Order or Support agent. Support emails require customer approval.](docs/modelbay-flow.svg)
+![The ModelBay storefront sends chat requests to a Manager agent, which can answer directly or route work to the Order or Support agent. Support emails require customer approval.](docs/modelbay-flow-full.png)
 
 ## Tech stack
 
