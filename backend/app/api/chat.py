@@ -1,5 +1,6 @@
 import logging
 
+from app.core.credentials import SensitiveCredentialError
 from app.core.dependencies import get_session_id
 from app.schemas.chat import ChatAPIResponse, ChatRequest
 from app.services.chat_service import process_chat
@@ -24,6 +25,9 @@ def chat(request: ChatRequest, session_id: str = Depends(get_session_id)):
         return ChatAPIResponse(
             **response.model_dump(), pending_escalations=pending_escalations
         )
+
+    except SensitiveCredentialError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid chat request.") from exc

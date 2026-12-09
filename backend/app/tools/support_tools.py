@@ -1,6 +1,7 @@
 import json
 import logging
 
+from app.core.credentials import SensitiveCredentialError, redact_credentials
 from app.schemas.escalation import EscalationCategory, EscalationRequest
 from app.services.escalation_service import create_escalation
 from app.services.rag_service import retrieve_faq_context
@@ -21,6 +22,7 @@ def search_faq(query: str) -> str:
     and customer support information.
     """
 
+    query = redact_credentials(query)
     if not query.strip():
         return json.dumps(
             {"status": "error", "message": "Search query cannot be empty."}
@@ -123,6 +125,9 @@ def build_escalation_tool(session_id: str):
                     ),
                 }
             )
+
+        except SensitiveCredentialError as exc:
+            return json.dumps({"status": "validation_error", "message": str(exc)})
 
         except ValidationError as exc:
             errors = [

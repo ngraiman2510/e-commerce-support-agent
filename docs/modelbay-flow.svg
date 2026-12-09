@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="455" viewBox="0 0 1040 455" role="img" aria-labelledby="title description">
+  <title id="title">How ModelBay handles a chat request</title>
+  <desc id="description">The storefront sends a customer request to the Manager agent. It can reply directly, route catalogue and cart work to the Order agent, or route FAQ and support requests to the Support agent. A prepared escalation requires approval before the API submits an email.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#201d3b"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#9b8cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1038" height="453" rx="28" fill="url(#background)" stroke="#39445e"/>
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+    <text x="36" y="52" fill="#edf0fa" font-size="31" font-weight="750">From question to action</text>
+    <text x="36" y="80" fill="#b0bbd3" font-size="17">One storefront chat, two specialists, and a customer approval step for email.</text>
+
+    <g fill="none" stroke="#9b8cff" stroke-width="2" stroke-linecap="round">
+      <path d="M 286 228 H 333" marker-end="url(#arrow)"/>
+      <path d="M 546 228 H 576 V 173 H 607" marker-end="url(#arrow)"/>
+      <path d="M 576 228 V 297 H 607" marker-end="url(#arrow)"/>
+    </g>
+
+    <rect x="36" y="149" width="249" height="158" rx="19" fill="#151e34" stroke="#7265ae"/>
+    <g transform="translate(54 167)" fill="none" stroke="#bcb0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 4 1 H 20 A 3 3 0 0 1 23 4 V 13 A 3 3 0 0 1 20 16 H 10 L 4 21 V 16 A 3 3 0 0 1 1 13 V 4 A 3 3 0 0 1 4 1 Z"/>
+      <path d="M 6 7 H 18 M 6 11 H 14"/>
+    </g>
+    <text x="87" y="184" fill="#edf0fa" font-size="21" font-weight="700">Storefront chat</text>
+    <rect x="54" y="201" width="213" height="81" rx="12" fill="#211d41"/>
+    <text x="68" y="222" fill="#eeeaff" font-size="16">
+      <tspan x="68">“What’s in my cart?</tspan>
+      <tspan x="68" dy="21">How do I fix an</tspan>
+      <tspan x="68" dy="21">API error?”</tspan>
+    </text>
+
+    <rect x="334" y="149" width="212" height="158" rx="19" fill="#201d3b" stroke="#9b8cff"/>
+    <g transform="translate(352 167)" fill="none" stroke="#bcb0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 2 11 H 10 M 10 11 V 4 H 22 M 10 11 V 18 H 22 M 18 1 L 22 4 L 18 7 M 18 15 L 22 18 L 18 21"/>
+    </g>
+    <text x="384" y="184" fill="#edf0fa" font-size="21" font-weight="700">Manager agent</text>
+    <text x="352" y="225" fill="#b0bbd3" font-size="16">
+      <tspan x="352">Reads the request and</tspan>
+      <tspan x="352" dy="22">recent context.</tspan>
+      <tspan x="352" dy="25" fill="#d7ccff">Replies or routes work.</tspan>
+    </text>
+
+    <rect x="608" y="119" width="396" height="108" rx="19" fill="#122933" stroke="#4f9e9b"/>
+    <g transform="translate(628 139)" fill="none" stroke="#9ce3db" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 1 2 H 5 L 8 14 H 19 L 22 6 H 6"/>
+      <circle cx="9" cy="19" r="1.5"/>
+      <circle cx="18" cy="19" r="1.5"/>
+    </g>
+    <text x="662" y="156" fill="#edf0fa" font-size="21" font-weight="700">Order agent</text>
+    <text x="628" y="188" fill="#b6d2d3" font-size="17">Looks up models and manages the cart.</text>
+
+    <rect x="608" y="243" width="396" height="108" rx="19" fill="#18263f" stroke="#667cbd"/>
+    <g transform="translate(628 264)" fill="none" stroke="#adc5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 11 5 C 8 2 4 2 1 3 V 18 C 4 17 8 17 11 20 M 11 5 C 14 2 18 2 21 3 V 18 C 18 17 14 17 11 20 Z"/>
+    </g>
+    <text x="662" y="280" fill="#edf0fa" font-size="21" font-weight="700">Support agent</text>
+    <text x="628" y="312" fill="#bdcbea" font-size="17">Searches the FAQ and prepares escalations.</text>
+
+    <rect x="36" y="377" width="968" height="49" rx="14" fill="#242238" stroke="#504663"/>
+    <text x="54" y="407" fill="#f5d6a1" font-size="16" font-weight="700">When support escalates</text>
+    <path d="M 252 388 V 415" stroke="#504663"/>
+    <text x="276" y="407" fill="#edf0fa" font-size="17">Prepare request</text>
+    <text x="417" y="407" fill="#bcb0ff" font-size="20">→</text>
+    <text x="454" y="407" fill="#edf0fa" font-size="17">Customer reviews and approves</text>
+    <text x="724" y="407" fill="#bcb0ff" font-size="20">→</text>
+    <text x="763" y="407" fill="#edf0fa" font-size="17">API submits email</text>
+  </g>
+</svg>

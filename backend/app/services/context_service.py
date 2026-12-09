@@ -1,5 +1,6 @@
 import json
 
+from app.core.credentials import redact_credentials
 from app.services.memory_service import get_recent_messages
 
 
@@ -13,7 +14,9 @@ def build_history_context(session_id: str, max_chars: int = 6000) -> str:
         pair = messages[i - 2 : i]
         if [m.role for m in pair] != ["user", "assistant"]:
             break
-        candidate = [{"role": m.role, "content": m.content} for m in pair] + selected
+        candidate = [
+            {"role": m.role, "content": redact_credentials(m.content)} for m in pair
+        ] + selected
         if len(json.dumps(candidate, ensure_ascii=False)) > max_chars:
             break
         selected = candidate

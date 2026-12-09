@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
+from app.core.credentials import redact_credentials, require_no_credentials
 from app.db.escalation_db import get_connection
 from app.schemas.escalation import EscalationRecord, EscalationRequest, EscalationStatus
 from app.services.email_service import send_support_email
@@ -18,6 +19,12 @@ class InvalidEscalationStateError(Exception):
 
 def create_escalation(session_id: str, request: EscalationRequest) -> EscalationRecord:
 
+    require_no_credentials(
+        request.customer_name,
+        request.customer_email,
+        request.issue_summary,
+        request.issue_description,
+    )
     escalation = EscalationRecord(session_id=session_id, request=request)
 
     with get_connection() as connection:
@@ -216,7 +223,7 @@ def _build_escalation_email(escalation: EscalationRecord) -> tuple[str, str]:
       ModelBay Support System
       """
 
-    return subject, body.strip()
+    return subject, redact_credentials(body.strip())
 
 
 def _complete_escalation_execution(

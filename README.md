@@ -1,14 +1,52 @@
 # ModelBay
 
-ModelBay is a local AI model marketplace demo. Browse models, manage a session-based cart, and use the chat assistant for product questions, cart changes, and technical support. When chat prepares a support escalation, you can review it in the storefront before approving an email.
+**An AI model marketplace with a chat assistant that can work with your cart and prepare support requests for your approval.**
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Try a demo flow](#try-a-demo-flow) · [API reference](#api-reference) · [Local data](#local-data)
+[Run locally](#quick-start) · [Pick a demo](#try-a-demo-flow) · [Explore the architecture](#how-it-works) · [Try the API](#api-reference) · [Run checks](#run-checks)
+
+![The ModelBay storefront sends chat requests to a Manager agent, which can answer directly or route work to the Order or Support agent. Support emails require customer approval.](docs/modelbay-flow.svg)
+
+## Try a demo flow
+
+Once the [storefront is running](#quick-start), open a walkthrough below. Use the chat launcher in the bottom-right corner for the sample prompts.
+
+<details open>
+<summary><strong>Compare models and use the cart</strong></summary>
+
+1. Open the catalogue, view a product, and add it to your cart.
+2. In chat, ask `Which models are available for coding, and what is in my cart?`
+3. Open the cart page and compare it with the reply. Change the quantity there, then ask `What is my current cart quantity?`
+
+The Order agent uses the session cart and product catalogue.
+
+</details>
+
+<details>
+<summary><strong>Ask a technical question</strong></summary>
+
+1. Ask `How do I integrate an AI model into my application?`
+2. Follow up with `Can I generate a production API key in ModelBay?`
+
+The Support agent searches the FAQ. The FAQ points to the setup guide and provider documentation for integration, and explains that production key generation is unavailable in the demo.
+
+</details>
+
+<details>
+<summary><strong>Review a support escalation</strong></summary>
+
+1. Ask `I'd like human help with an API authentication error.`
+2. Provide sample contact details and an issue description if prompted. Open the escalation card to review what was prepared.
+3. Choose **Cancel** to finish the walkthrough without submitting an email. Use **Approve &amp; send** only when you have configured a test inbox and want to test SMTP.
+
+The escalation card displays the status recorded by the API.
+
+</details>
 
 ## Quick start
 
 You’ll need Python 3.12, a Node.js version supported by the bundled Vite release (Node 22 works), and an OpenAI API key with access to a chat model and an embeddings model. Run these commands from the ModelBay project directory in separate terminals.
 
-### Backend
+### Start the API
 
 ```bash
 cd backend
@@ -54,7 +92,7 @@ You can browse, use chat, and prepare or cancel an escalation without configurin
 
 </details>
 
-### Frontend
+### Start the storefront
 
 ```bash
 cd frontend
@@ -65,6 +103,11 @@ npm run dev
 Open the [storefront](http://localhost:5173). The frontend uses `http://localhost:8000/api/v1` by default. Set `VITE_API_BASE_URL` in `frontend/.env` if your API runs elsewhere, then restart Vite. Keep credentials in the backend environment file, since Vite exposes `VITE_` variables to the browser.
 
 ## How it works
+
+The Manager agent uses recent conversation turns to resolve follow-ups and either answers directly or routes work to a specialist. The [ModelBay FAQ](backend/app/knowledge/faq/modelbay_faq.md) powers the Support agent’s lookup. The [local data map](#local-data) shows where the app stores each record.
+
+<details>
+<summary><strong>Expand the service and data map</strong></summary>
 
 ```mermaid
 flowchart LR
@@ -90,10 +133,10 @@ flowchart LR
     class Catalog,Memory,FAQ,Queue,SMTP data
 ```
 
-Chat uses recent conversation turns to resolve follow-ups. The manager can answer directly or route work to the Order and Support agents. The Order agent uses catalogue and cart tools. The Support agent searches the [ModelBay FAQ](backend/app/knowledge/faq/modelbay_faq.md) and can prepare an escalation for review.
+</details>
 
 <details>
-<summary>See how an escalation moves from preparation to email</summary>
+<summary><strong>Expand the escalation state diagram</strong></summary>
 
 ```mermaid
 stateDiagram-v2
@@ -111,14 +154,10 @@ A `sent` status records SMTP server acceptance. If the status is uncertain, refr
 
 </details>
 
-## Try a demo flow
-
-- **Shop.** Open the catalogue, view a product, add it to your cart, and adjust its quantity on the cart page.
-- **Chat with context.** Ask “Which models are available for coding?” Then ask “How do I integrate the API?” to try the support route.
-- **Review an escalation.** Ask for human help with a test issue and provide sample contact details if prompted. Open the escalation card and cancel the request to exercise the review flow without sending email.
+## Run checks
 
 <details>
-<summary>Run a health and catalogue check from your terminal</summary>
+<summary><strong>Check the API and frontend</strong></summary>
 
 ```bash
 curl -sS http://localhost:8000/health
@@ -129,9 +168,27 @@ To check the frontend source, run `npm run typecheck` from `frontend`. Run `npm 
 
 </details>
 
+<details>
+<summary><strong>Run the support chat evaluations</strong></summary>
+
+From `backend`, run the offline suite. It uses temporary databases, FAQ fixtures, and mocked email submission.
+
+```bash
+python -m unittest discover -s tests -p test_support_chat.py -v
+```
+
+The suite checks FAQ lookup, credential filtering, session isolation, approval, cancellation, and repeated approval. The chat rejects common credential formats before processing and redacts matches in conversation history and responses.
+
+To also evaluate the support agent's answers against two FAQ fixtures, set `RUN_LIVE_SUPPORT_EVAL=1` before running the command. This uses the configured OpenAI key and model and may incur API usage.
+
+</details>
+
 ## API reference
 
-Use [Swagger UI](http://localhost:8000/docs) to inspect request schemas and try endpoints against your running backend. Chat and escalation calls require the `X-Session-ID` header. Use the same session ID across calls when testing follow-ups or reviewing an escalation.
+Open [Swagger UI](http://localhost:8000/docs) to try requests against your running backend. Chat and escalation calls require the `X-Session-ID` header. Use the same session ID when testing follow-ups or reviewing an escalation.
+
+<details>
+<summary><strong>Browse all endpoints</strong></summary>
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -147,8 +204,10 @@ Use [Swagger UI](http://localhost:8000/docs) to inspect request schemas and try 
 | POST | `/api/v1/escalations/{escalation_id}/approve` | Approve and execute the email submission |
 | POST | `/api/v1/escalations/{escalation_id}/cancel` | Cancel a request pending approval |
 
+</details>
+
 <details>
-<summary>Try a chat request with curl</summary>
+<summary><strong>Copy a sample chat request</strong></summary>
 
 ```bash
 curl -sS http://localhost:8000/api/v1/chat \

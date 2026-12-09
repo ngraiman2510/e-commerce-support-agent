@@ -1,5 +1,6 @@
 import logging
 
+from app.core.credentials import redact_credentials, require_no_credentials
 from app.db.memory_db import initialize_memory_db
 from app.schemas.chat import ChatResponse
 from app.services.context_service import build_history_context
@@ -15,6 +16,7 @@ def process_chat(customer_request: str, session_id: str) -> ChatResponse:
     customer_request = customer_request.strip()
     if not customer_request or len(customer_request) > 4000:
         raise ValueError("Customer request must contain 1 to 4000 characters.")
+    require_no_credentials(customer_request)
     initialize_memory_db()
     history = build_history_context(session_id)
     result = orchestrate_request(
@@ -23,6 +25,7 @@ def process_chat(customer_request: str, session_id: str) -> ChatResponse:
         history_context=history,
     )
     response = aggregate_response(result=result)
+    response.message = redact_credentials(response.message)
     try:
         save_turn(session_id, customer_request, response.message)
     except Exception as exc:
