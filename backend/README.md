@@ -1,40 +1,31 @@
 # ModelBay FastAPI Backend
 
-## 1. Create and activate a virtual environment
+FastAPI serves the catalogue, cart, chat, and escalation APIs. CrewAI routes chat between the Order and Support agents. See the [project guide](../README.md#tech-stack) for the full stack.
+
+## Run locally
+
+Follow the [API setup instructions](../README.md#start-the-api) to create the virtual environment, install dependencies, and configure the OpenAI key and model. Then start Uvicorn from `backend`.
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate       # macOS/Linux
-# .venv\\Scripts\\activate    # Windows PowerShell
+python -m uvicorn app.main:app --reload
 ```
 
-## 2. Install dependencies and run
+- API prefix `http://localhost:8000/api/v1`
+- [Swagger UI](http://localhost:8000/docs)
+- [Health check](http://localhost:8000/health)
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+## Services and data
 
-API base URL: `http://localhost:8000/api/v1`
-Interactive API docs: `http://localhost:8000/docs`
-
-## JSON data files
-
-- `app/data/products.json` — catalogue data. Edit this file to add, update or remove products.
-- `app/data/cart.json` — cart data keyed by frontend session ID. FastAPI writes this file after every successful cart mutation.
+| Service | Data source |
+| --- | --- |
+| Catalogue and cart | [Product catalogue](app/data/products.json) and a local cart JSON file keyed by session |
+| Support FAQ | [FAQ Markdown](app/knowledge/faq/modelbay_faq.md), indexed in a local Chroma collection |
+| Conversation memory | SQLite at `app/data/conversations.db` by default |
+| Escalations | SQLite at `app/data/escalations.db` by default |
 
 ## Endpoints
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/v1/products` | List products |
-| GET | `/api/v1/products/{product_id}` | Product details |
-| GET | `/api/v1/cart/{session_id}` | Read a cart |
-| POST | `/api/v1/cart/{session_id}/items` | Add a product / increase quantity |
-| PATCH | `/api/v1/cart/{session_id}/items/{product_id}` | Set quantity |
-| DELETE | `/api/v1/cart/{session_id}/items/{product_id}` | Remove a product |
-| GET | `/health` | Health check |
+See the [API reference](../README.md#api-reference) for all routes and request examples. Chat and escalation endpoints require the `X-Session-ID` header. Cart endpoints take the session ID in the URL.
 
 ### Add item request
 
@@ -48,6 +39,14 @@ Interactive API docs: `http://localhost:8000/docs`
 { "quantity": 3 }
 ```
 
-## Important limitations
+## Run tests
 
-This JSON-file persistence is for local learning and a single-process demo. A process-level lock protects concurrent writes handled by this one API process, and writes use atomic file replacement. It does not provide multi-process or multi-server transaction safety. Before production or multiple concurrent users at scale, migrate the cart to SQLite/PostgreSQL or another database.
+```bash
+python -m unittest discover -s tests -p test_support_chat.py -v
+```
+
+See [Run checks](../README.md#run-checks) for the optional live FAQ evaluation.
+
+## Local demo limits
+
+Run with one backend worker. The cart uses atomic file replacement and a process-local lock. Before a production deployment, add authenticated users and move the cart to storage designed for concurrent workers.

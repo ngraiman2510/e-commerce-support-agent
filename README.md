@@ -2,9 +2,23 @@
 
 **An AI model marketplace with a chat assistant that can work with your cart and prepare support requests for your approval.**
 
-[Run locally](#quick-start) · [Pick a demo](#try-a-demo-flow) · [Explore the architecture](#how-it-works) · [Try the API](#api-reference) · [Run checks](#run-checks)
+[Tech stack](#tech-stack) · [Quick start](#quick-start) · [Demos](#try-a-demo-flow) · [Architecture](#how-it-works) · [API](#api-reference) · [Run checks](#run-checks) · [Troubleshooting](#troubleshooting)
 
 ![The ModelBay storefront sends chat requests to a Manager agent, which can answer directly or route work to the Order or Support agent. Support emails require customer approval.](docs/modelbay-flow.svg)
+
+## Tech stack
+
+| Layer | Technologies | What they handle |
+| --- | --- | --- |
+| Storefront | React 18, TypeScript 5, Vite 6, React Router, Sass/SCSS | Catalogue, product pages, cart, chat, and escalation cards. React Markdown and remark-gfm render assistant replies. |
+| API | Python 3.12, FastAPI, Uvicorn, Pydantic | HTTP endpoints, validation, and interactive OpenAPI docs. |
+| Agent orchestration | CrewAI and OpenAI | The Manager agent creates a structured routing plan. Order and Support agents use tools for their assigned work. |
+| FAQ retrieval | LangChain integrations, OpenAI embeddings, Chroma | Split the Markdown FAQ, index it locally, and retrieve passages for support questions. |
+| Persistence | SQLite, JSON files, browser local storage | SQLite stores conversation history and escalations. JSON stores products and carts. The browser keeps a session ID. |
+| Email | Python `smtplib` with SMTP STARTTLS | Submit support emails after approval and record the SMTP outcome. |
+| Testing and evaluation | `unittest`, FastAPI TestClient, mocks, optional live model checks | Exercise guardrails, session isolation, escalation state, and FAQ behavior. |
+
+Dependency lists are in [`frontend/package.json`](frontend/package.json) and [`backend/requirements.txt`](backend/requirements.txt). The storefront’s `/setup` page includes Ollama guidance for running models locally. The chat backend uses the OpenAI model configured in `backend/.env`.
 
 ## Try a demo flow
 
@@ -44,7 +58,7 @@ The escalation card displays the status recorded by the API.
 
 ## Quick start
 
-You’ll need Python 3.12, a Node.js version supported by the bundled Vite release (Node 22 works), and an OpenAI API key with access to a chat model and an embeddings model. Run these commands from the ModelBay project directory in separate terminals.
+You’ll need Python 3.12, npm with a Vite-compatible Node.js release such as Node 22, and an OpenAI API key with access to a chat model and an embeddings model. Run each set of commands from the ModelBay project directory in a separate terminal.
 
 ### Start the API
 
@@ -76,13 +90,15 @@ python -m uvicorn app.main:app --reload
 ```
 
 <details>
-<summary>Optional backend settings for FAQ retrieval and email</summary>
+<summary>Optional settings for storage, FAQ retrieval, and email</summary>
 
 | Variable | Default or purpose |
 | --- | --- |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` |
 | `CHROMA_PERSIST_DIRECTORY` | `app/data/chroma_db` |
 | `CHROMA_COLLECTION_NAME` | `modelbay_faq` |
+| `CONVERSATION_DB_PATH` | `app/data/conversations.db` |
+| `ESCALATION_DB_PATH` | `app/data/escalations.db` |
 | `SMTP_HOST` | SMTP server that supports STARTTLS |
 | `SMTP_PORT` | `587` |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP credentials |
@@ -97,7 +113,7 @@ You can browse, use chat, and prepare or cancel an escalation without configurin
 ```bash
 cd frontend
 npm ci
-npm run dev
+npm run dev -- --strictPort
 ```
 
 Open the [storefront](http://localhost:5173). The frontend uses `http://localhost:8000/api/v1` by default. Set `VITE_API_BASE_URL` in `frontend/.env` if your API runs elsewhere, then restart Vite. Keep credentials in the backend environment file, since Vite exposes `VITE_` variables to the browser.
@@ -232,3 +248,26 @@ Chat responses include the assistant message, execution counts, and IDs of suppo
 | Browser session ID | Browser local storage |
 
 The cart uses atomic JSON writes and a process-local lock, so run the demo with one backend worker. The browser session ID identifies local demo data. A production deployment would need authenticated users and persistence designed for concurrent workers.
+
+## Project layout
+
+| Path | What to look for |
+| --- | --- |
+| [`frontend/src/`](frontend/src/) | Storefront pages, cart context, chat widget, and API clients |
+| [`backend/app/api/`](backend/app/api/) | FastAPI routes for catalogue, cart, chat, and escalation |
+| [`backend/app/agents/`](backend/app/agents/) and [`backend/app/tools/`](backend/app/tools/) | CrewAI prompts, crews, and specialist tools |
+| [`backend/app/services/`](backend/app/services/) | Routing, orchestration, FAQ retrieval, memory, and email |
+| [`backend/tests/`](backend/tests/) | Offline support tests and optional live FAQ evaluation |
+| [`docs/`](docs/) | Workflow infographic used in this README |
+
+See the [backend guide](backend/README.md) for service entry points and the [frontend guide](frontend/README.md) for routes and session behavior.
+
+## Troubleshooting
+
+| If you see… | Check… |
+| --- | --- |
+| The API fails to start with a missing-key error | Put `OPENAI_API_KEY` in `backend/.env` and restart the API. |
+| The storefront loads but API requests fail | Check [`/health`](http://localhost:8000/health) and confirm the frontend is running on port `5173`. If you change its origin, update the CORS allowlist in [`backend/app/main.py`](backend/app/main.py). |
+| Chat returns `503` | Check the backend logs and verify that the configured OpenAI model is available to your key. Run the [offline suite](#run-checks) to isolate local regressions. |
+| FAQ lookup fails or content looks stale | Verify access to the configured embeddings model. Restart the backend after editing the FAQ so the cached lookup reloads and checks the index metadata. |
+| An escalation shows `failed` or `unknown` | For `failed`, check SMTP settings and the recipient. For `unknown`, refresh the card and check the support inbox before preparing another request. |
