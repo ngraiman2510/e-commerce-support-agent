@@ -1,0 +1,38 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontend dependencies and build output
+node_modules/
+/frontend/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# ModelBay runtime data
+/backend/app/data/cart.json
+/backend/app/data/chroma_db/
+/backend/app/data/*.db
+/backend/app/data/*.db-*
+/backend/app/data/*.sqlite
+/backend/app/data/*.sqlite-*
+/backend/app/data/*.sqlite3
+/backend/app/data/*.sqlite3-*
+
+# OS metadata
+.DS_Store
+Thumbs.db
